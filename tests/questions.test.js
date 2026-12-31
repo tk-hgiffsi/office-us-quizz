@@ -2,8 +2,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const questions = require("../questions.js");
 
-test("the deck contains ten unique quotes", () => {
-  assert.equal(questions.length, 10);
+test("the bank contains twenty unique quotes", () => {
+  assert.equal(questions.length, 20);
   assert.equal(new Set(questions.map((question) => question.id)).size, questions.length);
   assert.equal(new Set(questions.map((question) => question.quote)).size, questions.length);
 });
@@ -18,11 +18,22 @@ test("every question has four unique options and one valid answer", () => {
   }
 });
 
-test("difficulty rises quickly from warm-up to final boss", () => {
+test("each difficulty tier has four questions", () => {
+  for (let difficulty = 1; difficulty <= 5; difficulty += 1) {
+    assert.equal(questions.filter((question) => question.difficulty === difficulty).length, 4);
+  }
+});
+
+test("the bank is ordered from warm-up to final boss", () => {
+  const labels = ["Warm-up", "Office familiar", "Dunderpedia", "Deep cut", "Final boss"];
   assert.equal(questions[0].difficulty, 1);
   assert.equal(questions[questions.length - 1].difficulty, 5);
 
-  for (let index = 1; index < questions.length; index += 1) {
-    assert.ok(questions[index].difficulty >= questions[index - 1].difficulty);
-  }
+  questions.forEach((question, index) => {
+    assert.equal(question.tier, labels[question.difficulty - 1]);
+
+    if (index > 0) {
+      assert.ok(question.difficulty >= questions[index - 1].difficulty);
+    }
+  });
 });

@@ -1,6 +1,6 @@
 # Iva's Office Quiz
 
-A dependency-free, single-player browser game built around **The Office (US)**. Each round shows a quote and four character choices. The deck starts with iconic lines and quickly moves into deep cuts.
+A dependency-free, single-player browser game built around **The Office (US)**. Each round shows a quote and four shuffled character choices. Every game starts with iconic lines and quickly moves into deep cuts.
 
 ## Play
 
@@ -16,11 +16,15 @@ Then visit `http://127.0.0.1:8000`.
 
 ## Game rules
 
-- 10 questions with four shuffled answer choices each
+- 10 questions per game, randomly selected from a 20-quote bank
+- Two questions from each of five difficulty tiers, always played easiest first
+- Four shuffled answer choices per question
 - 3 lives; a wrong answer costs one life
 - Harder questions and answer streaks earn more points
-- Final rank based on correct answers
+- Final rank, local personal best, and an end-game answer review
 - Keyboard controls: `1`–`4` or `A`–`D` to answer, `Enter` for the next question
+
+The personal best is stored only in the browser's local storage. The game also works when storage is unavailable.
 
 ## Verify
 
