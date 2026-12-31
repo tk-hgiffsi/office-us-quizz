@@ -625,6 +625,115 @@ kbd {
   font-size: 20px;
 }
 
+.best-score {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.best-score strong {
+  color: var(--ink);
+}
+
+.new-best {
+  margin: 8px 0 0;
+  color: var(--green);
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  animation: screen-in 240ms ease-out;
+}
+
+.end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.answer-review {
+  margin-top: 32px;
+  padding-top: 26px;
+  border-top: 2px solid var(--ink);
+  text-align: left;
+}
+
+.answer-review h3 {
+  margin: 0 0 18px;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: 28px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.review-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: review;
+}
+
+.review-item {
+  position: relative;
+  margin-bottom: 12px;
+  padding: 16px 16px 16px 52px;
+  border: 2px solid var(--ink);
+  background: var(--white);
+  counter-increment: review;
+}
+
+.review-item::before {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  border: 1px solid currentColor;
+  place-items: center;
+  content: counter(review);
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.review-item.is-correct {
+  border-color: var(--green);
+  background: #e4f5f1;
+}
+
+.review-item.is-wrong {
+  border-color: var(--red);
+  background: #fff0f2;
+}
+
+.review-quote {
+  margin-bottom: 8px;
+  font-family: Georgia, serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.review-result {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.review-item.is-correct .review-result {
+  color: #1f6f65;
+  font-weight: 700;
+}
+
+.review-item.is-wrong .review-result {
+  color: #a63850;
+}
+
 footer {
   padding: 22px 0 30px;
   color: var(--muted);
@@ -737,6 +846,11 @@ footer {
 
   .end-stats strong {
     font-size: 16px;
+  }
+
+  .end-actions {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .keyboard-hint {

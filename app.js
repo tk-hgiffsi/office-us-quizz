@@ -1,5 +1,6 @@
 (function () {
-  const game = new globalThis.OfficeQuiz.OfficeQuizGame(globalThis.OFFICE_QUIZ_QUESTIONS);
+  const STORAGE_KEY = "iva-office-quiz-best-score";
+  const game = new globalThis.OfficeQuiz.OfficeQuizGame(globalThis.OFFICE_QUIZ_QUESTIONS, { tiered: true });
   const screens = {
     start: document.getElementById("start-screen"),
     quiz: document.getElementById("quiz-screen"),
@@ -26,8 +27,42 @@
     finalScore: document.getElementById("final-score"),
     finalCorrect: document.getElementById("final-correct"),
     finalStreak: document.getElementById("final-streak"),
-    finalAccuracy: document.getElementById("final-accuracy")
+    finalAccuracy: document.getElementById("final-accuracy"),
+    bestScoreStart: document.getElementById("best-score-start"),
+    bestScoreStartValue: document.getElementById("best-score-start-value"),
+    bestScoreEnd: document.getElementById("best-score-end"),
+    newBest: document.getElementById("new-best"),
+    playAgain: document.getElementById("play-again-button"),
+    reviewToggle: document.getElementById("review-toggle"),
+    answerReview: document.getElementById("answer-review"),
+    reviewList: document.getElementById("review-list")
   };
+
+  function readBestScore() {
+    try {
+      const stored = Number.parseInt(globalThis.localStorage.getItem(STORAGE_KEY), 10);
+      return Number.isFinite(stored) && stored > 0 ? stored : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function storeBestScore(score) {
+    try {
+      globalThis.localStorage.setItem(STORAGE_KEY, String(score));
+    } catch {
+      return;
+    }
+  }
+
+  let bestScore = readBestScore();
+
+  function updateBestScoreDisplays() {
+    const formatted = bestScore.toLocaleString("en-US");
+    elements.bestScoreStart.hidden = bestScore === 0;
+    elements.bestScoreStartValue.textContent = formatted;
+    elements.bestScoreEnd.textContent = formatted;
+  }
 
   function showScreen(name) {
     Object.entries(screens).forEach(([screenName, screen]) => {
@@ -110,10 +145,36 @@
     elements.next.focus({ preventScroll: true });
   }
 
+  function buildReview(answers) {
+    elements.reviewList.replaceChildren();
+
+    answers.forEach((answer) => {
+      const item = document.createElement("li");
+      const quote = document.createElement("p");
+      const result = document.createElement("p");
+      item.className = `review-item ${answer.correct ? "is-correct" : "is-wrong"}`;
+      quote.className = "review-quote";
+      quote.textContent = `“${answer.quote}”`;
+      result.className = "review-result";
+      result.textContent = answer.correct
+        ? `✓ ${answer.answer}`
+        : `✗ You chose ${answer.selected}. Correct answer: ${answer.answer}.`;
+      item.append(quote, result);
+      elements.reviewList.append(item);
+    });
+  }
+
   function showEnd() {
     const state = game.getState();
     const rank = globalThis.OfficeQuiz.getRank(state.correctAnswers, state.totalQuestions);
     const accuracy = Math.round((state.correctAnswers / state.totalQuestions) * 100);
+    const isNewBest = state.score > bestScore;
+
+    if (isNewBest) {
+      bestScore = state.score;
+      storeBestScore(bestScore);
+    }
+
     elements.endKicker.textContent = state.status === "gameover" ? "GAME OVER" : "QUIZ COMPLETE";
     elements.endTitle.textContent = rank.title;
     elements.endMessage.textContent = state.status === "gameover"
@@ -123,8 +184,14 @@
     elements.finalCorrect.textContent = `${state.correctAnswers} / ${state.totalQuestions}`;
     elements.finalStreak.textContent = state.bestStreak;
     elements.finalAccuracy.textContent = `${accuracy}%`;
+    elements.newBest.hidden = !isNewBest;
+    updateBestScoreDisplays();
+    buildReview(state.answers);
+    elements.answerReview.hidden = true;
+    elements.reviewToggle.setAttribute("aria-expanded", "false");
+    elements.reviewToggle.textContent = "Review answers";
     showScreen("end");
-    document.getElementById("play-again-button").focus({ preventScroll: true });
+    elements.playAgain.focus({ preventScroll: true });
   }
 
   function handleNext() {
@@ -143,9 +210,18 @@
     renderQuestion();
   }
 
+  function toggleReview() {
+    const opening = elements.answerReview.hidden;
+    elements.answerReview.hidden = !opening;
+    elements.reviewToggle.setAttribute("aria-expanded", String(opening));
+    elements.reviewToggle.textContent = opening ? "Hide review" : "Review answers";
+  }
+
+  updateBestScoreDisplays();
   document.getElementById("start-button").addEventListener("click", startGame);
-  document.getElementById("play-again-button").addEventListener("click", startGame);
+  elements.playAgain.addEventListener("click", startGame);
   elements.next.addEventListener("click", handleNext);
+  elements.reviewToggle.addEventListener("click", toggleReview);
 
   document.addEventListener("keydown", (event) => {
     if (event.repeat || screens.quiz.hidden) {

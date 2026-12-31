@@ -36,6 +36,7 @@
             <span><strong>4</strong> choices</span>
             <span><strong>3</strong> lives</span>
           </div>
+          <p id="best-score-start" class="best-score" hidden>Personal best: <strong id="best-score-start-value">0</strong></p>
         </div>
         <aside class="side-note" aria-hidden="true">
           <span>ONE PLAYER</span>
@@ -94,13 +95,22 @@
           <div class="final-score">
             <span>FINAL SCORE</span>
             <strong id="final-score">0</strong>
+            <p id="new-best" class="new-best" hidden>NEW PERSONAL BEST!</p>
           </div>
+          <p class="best-score">Personal best: <strong id="best-score-end">0</strong></p>
           <div class="end-stats">
             <div><span>CORRECT</span><strong id="final-correct">0 / 10</strong></div>
             <div><span>BEST STREAK</span><strong id="final-streak">0</strong></div>
             <div><span>ACCURACY</span><strong id="final-accuracy">0%</strong></div>
           </div>
-          <button id="play-again-button" class="button button-primary button-large" type="button">Play again ↻</button>
+          <div class="end-actions">
+            <button id="play-again-button" class="button button-primary button-large" type="button">Play again ↻</button>
+            <button id="review-toggle" class="button button-large" type="button" aria-expanded="false" aria-controls="answer-review">Review answers</button>
+          </div>
+          <div id="answer-review" class="answer-review" hidden>
+            <h3>Answer review</h3>
+            <ol id="review-list" class="review-list"></ol>
+          </div>
         </div>
       </section>
     </main>

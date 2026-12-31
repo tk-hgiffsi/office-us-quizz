@@ -8,6 +8,8 @@
   root.OfficeQuiz = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   const MAX_LIVES = 3;
+  const DIFFICULTIES = [1, 2, 3, 4, 5];
+  const QUESTIONS_PER_TIER = 2;
 
   function shuffle(items, random) {
     const result = [...items];
@@ -18,6 +20,18 @@
     }
 
     return result;
+  }
+
+  function buildRound(questionBank, random = Math.random) {
+    return DIFFICULTIES.flatMap((difficulty) => {
+      const tier = questionBank.filter((question) => question.difficulty === difficulty);
+
+      if (tier.length < QUESTIONS_PER_TIER) {
+        throw new Error(`Difficulty ${difficulty} needs at least two questions.`);
+      }
+
+      return shuffle(tier, random).slice(0, QUESTIONS_PER_TIER);
+    });
   }
 
   function getRank(correctAnswers, totalQuestions) {
@@ -69,11 +83,13 @@
       }));
       this.random = options.random || Math.random;
       this.maxLives = options.maxLives || MAX_LIVES;
+      this.tiered = options.tiered === true;
       this.reset();
     }
 
     reset() {
-      this.questions = this.questionBank.map((question) => ({
+      const selectedQuestions = this.tiered ? buildRound(this.questionBank, this.random) : this.questionBank;
+      this.questions = selectedQuestions.map((question) => ({
         ...question,
         options: shuffle(question.options, this.random)
       }));
@@ -178,5 +194,5 @@
     }
   }
 
-  return { OfficeQuizGame, getRank, MAX_LIVES };
+  return { OfficeQuizGame, buildRound, getRank, MAX_LIVES };
 });
